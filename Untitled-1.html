@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz Geek</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a1a2e;
+      color: #e8e8f0;
+      padding: 40px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #AFA9EC;
+      margin-bottom: 4px;
+    }
+
+    .subtitulo {
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .pergunta {
+      background: #16213e;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .pergunta h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: #e8e8f0;
+    }
+
+    .opcao {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      margin-bottom: 6px;
+      background: #2c2c4e;
+      border: 1px solid #444;
+      border-radius: 6px;
+      color: #e8e8f0;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .opcao:hover:not(:disabled) {
+      background: #3c3c6e;
+    }
+
+    .opcao:disabled { cursor: default; }
+
+    .opcao.certa   { background: #EAF3DE; color: #27500A; border-color: #97C459; }
+    .opcao.errada  { background: #FCEBEB; color: #791F1F; border-color: #F09595; }
+
+    #btn-resultado {
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: bold;
+      background: #EEEDFE;
+      color: #3C3489;
+      border: 2px solid #7F77DD;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    #btn-resultado:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    #btn-resultado:hover:not(:disabled) {
+      background: #CECBF6;
+    }
+
+    #resultado {
+      display: none;
+      text-align: center;
+      background: #16213e;
+      border: 1px solid #534AB7;
+      border-radius: 10px;
+      padding: 24px;
+      margin-top: 16px;
+    }
+
+    #resultado-pontos {
+      font-size: 40px;
+      font-weight: bold;
+      color: #AFA9EC;
+    }
+
+    #resultado-msg {
+      font-size: 14px;
+      color: #aaa;
+      margin-top: 6px;
+      margin-bottom: 16px;
+    }
+
+    #btn-reiniciar {
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: bold;
+      background: #2c2c4e;
+      color: #aaa;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    #btn-reiniciar:hover { background: #3c3c6e; color: #e8e8f0; }
+
+    .voltar {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #AFA9EC;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .voltar:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <a href="index.html" class="voltar">← Voltar ao início</a>
+
+  <h1>Quiz Geek</h1>
+  <p class="subtitulo">Atividade 06 — HTML + CSS + JavaScript</p>
+
+  <!-- Pergunta 1 -->
+  <div class="pergunta" id="pergunta0">
+    <h3>1. Qual é o nome verdadeiro do Batman?</h3>
+    <button class="opcao" onclick="responder(0, 0, 1)">Clark Kent</button>
+    <button class="opcao" onclick="responder(0, 1, 1)">Bruce Wayne</button>
+    <button class="opcao" onclick="responder(0, 2, 1)">Peter Parker</button>
+    <button class="opcao" onclick="responder(0, 3, 1)">Tony Stark</button>
+  </div>
+
+  <!-- Pergunta 2 -->
+  <div class="pergunta" id="pergunta1">
+    <h3>2. De que cor é o sabre de luz de Darth Vader?</h3>
+    <button class="opcao" onclick="responder(1, 0, 2)">Azul</button>
+    <button class="opcao" onclick="responder(1, 1, 2)">Verde</button>
+    <button class="opcao" onclick="responder(1, 2, 2)">Vermelho</button>
+    <button class="opcao" onclick="responder(1, 3, 2)">Roxo</button>
+  </div>
+
+  <!-- Pergunta 3 -->
+  <div class="pergunta" id="pergunta2">
+    <h3>3. Em qual anime aparece o Naruto Uzumaki?</h3>
+    <button class="opcao" onclick="responder(2, 0, 2)">One Piece</button>
+    <button class="opcao" onclick="responder(2, 1, 2)">Dragon Ball</button>
+    <button class="opcao" onclick="responder(2, 2, 2)">Naruto</button>
+    <button class="opcao" onclick="responder(2, 3, 2)">Bleach</button>
+  </div>
+
+  <button id="btn-resultado" onclick="mostrarResultado()" disabled>
+    Ver resultado
+  </button>
+
+  <!-- Caixa de resultado -->
+  <div id="resultado">
+    <div id="resultado-pontos"></div>
+    <div id="resultado-msg"></div>
+    <button id="btn-reiniciar" onclick="reiniciarQuiz()">Jogar novamente</button>
+  </div>
+
+  <script>
+    // Guarda qual resposta o jogador deu em cada pergunta
+    var respostas   = {};
+    var quizFinalizado = false;
+
+    // Respostas certas: pergunta 0 = índice 1, pergunta 1 = índice 2, pergunta 2 = índice 2
+    var gabarito = [1, 2, 2];
+
+    function responder(numeroPergunta, indiceSelecionado, indiceCerto) {
+      // Se o quiz já acabou, não faz nada
+      if (quizFinalizado) return;
+
+      // Salva a resposta
+      respostas[numeroPergunta] = indiceSelecionado;
+
+      // Pega todas as opções desta pergunta e desabilita
+      var pergunta = document.getElementById("pergunta" + numeroPergunta);
+      var opcoes   = pergunta.querySelectorAll(".opcao");
+
+      for (var i = 0; i < opcoes.length; i++) {
+        opcoes[i].disabled = true;
+
+        if (i === indiceCerto) {
+          // Marca a certa de verde
+          opcoes[i].classList.add("certa");
+        }
+
+        if (i === indiceSelecionado && indiceSelecionado !== indiceCerto) {
+          // Marca a errada de vermelho
+          opcoes[i].classList.add("errada");
+        }
+      }
+
+      // Se respondeu todas as 3, libera o botão de resultado
+      if (Object.keys(respostas).length === 3) {
+        document.getElementById("btn-resultado").disabled = false;
+      }
+    }
+
+    function mostrarResultado() {
+      quizFinalizado = true;
+
+      // Conta os acertos
+      var acertos = 0;
+      for (var i = 0; i < 3; i++) {
+        if (respostas[i] === gabarito[i]) {
+          acertos++;
+        }
+      }
+
+      // Define a mensagem com base nos acertos
+      var mensagens = [
+        "Continue tentando! Leia mais sobre geek culture.",
+        "Bom trabalho! Você está quase lá!",
+        "Ótimo! Dois em três, muito bem!",
+        "Perfeito! Você é um verdadeiro Mestre Jedi!"
+      ];
+
+      document.getElementById("resultado-pontos").textContent = acertos + "/3 acertos";
+      document.getElementById("resultado-msg").textContent    = mensagens[acertos];
+      document.getElementById("resultado").style.display      = "block";
+    }
+
+    function reiniciarQuiz() {
+      // Reseta as variáveis
+      respostas      = {};
+      quizFinalizado = false;
+
+      // Esconde o resultado
+      document.getElementById("resultado").style.display = "none";
+      document.getElementById("btn-resultado").disabled  = true;
+
+      // Restaura todas as opções
+      var todasOpcoes = document.querySelectorAll(".opcao");
+      for (var i = 0; i < todasOpcoes.length; i++) {
+        todasOpcoes[i].disabled = false;
+        todasOpcoes[i].classList.remove("certa", "errada");
+      }
+    }
+  </script>
+
+</body>
+</html>
